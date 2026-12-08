@@ -513,39 +513,6 @@ body.pop .deck { animation: popUp 0.6s cubic-bezier(0.2, 1.35, 0.4, 1) both; }
 .tapgate.out{opacity:0;transform:scale(1.06);transition:opacity .6s ease,transform .6s ease}
 @media (max-width:640px){.cine-hud .c{width:28px;height:28px}.cine-hud .tl,.cine-hud .bl{left:16px}.cine-hud .tr,.cine-hud .br{right:16px}.cine-hud .rec{left:56px;font-size:12px}.cine-hud .tc{right:56px;font-size:12px}.cine-hud .meta,.cine-hud .lens,.cine-hud .bat{display:none}}
 
-/* ===== living page: grain, embers, cursor light, motion after the intro ===== */
-.fx-grain{position:fixed;inset:-50%;z-index:70;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:grain .9s steps(6) infinite}
-@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
-.fx-vig{position:fixed;inset:0;z-index:69;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
-.fx-embers{position:fixed;inset:0;z-index:68;pointer-events:none;mix-blend-mode:screen}
-.fx-cursor{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;z-index:67;pointer-events:none;background:radial-gradient(circle,rgba(229,20,27,.16) 0%,rgba(229,20,27,.06) 35%,transparent 65%);mix-blend-mode:screen;transition:opacity .4s}
-@media (hover:none){.fx-cursor{display:none}}
-/* hero keeps breathing */
-body.pop .me{animation:meIn .9s cubic-bezier(.2,.8,.2,1) .2s both, meFloat 6s ease-in-out 1.2s infinite}
-@keyframes meFloat{0%,100%{translate:0 0}50%{translate:0 -0.8cqw}}
-.word-in span{display:inline-block;animation:letterFloat 5s ease-in-out infinite;animation-delay:calc(var(--i)*.18s)}
-@keyframes letterFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-0.6cqw)}}
-.hero .word{background-size:200% 100%}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.07) 48%,rgba(255,60,66,.10) 50%,transparent 58%);background-size:250% 100%;animation:sweep 7s ease-in-out 2s infinite}
-@keyframes sweep{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
-.skills div span{position:relative}
-.skills div{transition:transform .3s}.skills div:hover{transform:translateX(-.6cqw)}
-.chip{animation:chipBob 4.5s ease-in-out 2.6s infinite}
-@keyframes chipBob{0%,100%{translate:0 0}50%{translate:0 -.6cqw}}
-/* section titles wipe in */
-.slide h2{clip-path:inset(0 100% 0 0);transition:clip-path 1s cubic-bezier(.7,0,.2,1)}
-.slide h2.in{clip-path:inset(0 0 0 0)}
-.slide h2::after{content:"";display:block;height:3px;width:0;margin-top:.6cqw;background:#E5141B;box-shadow:0 0 18px #E5141B;transition:width 1.1s .5s cubic-bezier(.7,0,.2,1)}
-.slide h2.in::after{width:12cqw}
-/* cards: 3D tilt + glare + idle float */
-.card{transform-style:preserve-3d;will-change:transform}
-.card .glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.22),transparent 45%);opacity:0;transition:opacity .3s;mix-blend-mode:overlay;z-index:3}
-.card:hover .glare{opacity:1}
-.card.tilting{transition:transform .08s linear,box-shadow .35s ease}
-.row .card:nth-child(odd):not(:hover){animation:cardFloat 7s ease-in-out infinite}
-.row .card:nth-child(even):not(:hover){animation:cardFloat 7s ease-in-out -3.5s infinite}
-@keyframes cardFloat{0%,100%{translate:0 0}50%{translate:0 -.5cqw}}
-@media (prefers-reduced-motion:reduce){.fx-grain,.word-in span,.row .card,.chip,.hero::after{animation:none!important}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nogreen" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0.45 0.15 0.4 0 0  0 0 1 0 0  0 0 0 1 0"/></filter></svg>
@@ -759,7 +726,7 @@ window.BGM = (() => {
    Sound needs a tap, so a "tap to enter" screen shows first when the browser blocks audio. Falls back to the plain leopard video without WebGL. */
 {
   const intro = document.getElementById("intro"), iv = document.getElementById("introV"), skipB = document.getElementById("introSkip");
-  iv.poster = "intro/intro_cut.jpg"; iv.src = "intro/intro_cut.mp4"; iv.muted = false; iv.volume = 1; iv.preload = "auto";
+  iv.poster = "intro/leopard.jpg"; iv.src = "intro/leopard.mp4"; iv.muted = false; iv.volume = 1; iv.preload = "auto";
   let ended = false, begun = false, cine = null;
   document.documentElement.style.overflow = "hidden";
   const finish = () => { if (ended) return; ended = true; window.BGM && BGM.start(); intro.classList.add("done"); document.body.classList.add("pop"); document.documentElement.style.overflow = ""; setTimeout(() => intro.remove(), 1200); };
@@ -769,8 +736,8 @@ window.BGM = (() => {
     iv.currentTime = 0; iv.play().catch(() => {});
     let music = false;
     const w = () => { if (ended) return;
-      if (!music && iv.currentTime >= 2.95) { music = true; window.BGM && BGM.start(); }
-      if (iv.currentTime >= (iv.duration || 7.6) - 0.3) { intro.classList.add("reveal"); setTimeout(finish, 450); } else requestAnimationFrame(w); };
+      if (!music && iv.currentTime > 0.05) { music = true; window.BGM && BGM.start(); }
+      if (iv.currentTime >= (iv.duration || 3.9) - 1.0) { intro.classList.add("reveal"); setTimeout(finish, 1100); } else requestAnimationFrame(w); };
     requestAnimationFrame(w); iv.addEventListener("ended", finish);
   };
   const begin = () => { if (begun) return; begun = true; plain(); };
@@ -894,47 +861,6 @@ const copier = (btnId, textId, value, label) => {
 };
 copier("wa-copy", "wa-num", "+918767346353", "Copy");
 copier("mail-copy", "mail", "adityatiwariofficial140@gmail.com", "Copy");
-
-/* ===== living page effects ===== */
-(() => {
-  const reduceM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const add = (cls, tag = "div") => { const e = document.createElement(tag); e.className = cls; document.body.appendChild(e); return e; };
-  add("fx-vig"); if (!reduceM) add("fx-grain");
-  /* embers drifting up */
-  const cv = add("fx-embers", "canvas"), cx = cv.getContext("2d"); let EW, EH; const em = [];
-  const rs = () => { EW = cv.width = innerWidth; EH = cv.height = innerHeight; }; rs(); addEventListener("resize", rs);
-  for (let i = 0; i < (innerWidth < 700 ? 26 : 55); i++) em.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.8, s: 0.0004 + Math.random() * 0.0012, w: Math.random() * 6.28, a: 0.25 + Math.random() * 0.6 });
-  const loop = () => {
-    cx.clearRect(0, 0, EW, EH);
-    for (const p of em) { p.y -= p.s; p.w += 0.01; if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
-      const x = (p.x + Math.sin(p.w) * 0.01) * EW, y = p.y * EH; const g = cx.createRadialGradient(x, y, 0, x, y, p.r * 4);
-      g.addColorStop(0, `rgba(255,${90 + p.r * 40 | 0},80,${p.a})`); g.addColorStop(1, "rgba(229,20,27,0)"); cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, p.r * 4, 0, 6.3); cx.fill(); }
-    requestAnimationFrame(loop);
-  };
-  if (!reduceM) requestAnimationFrame(loop);
-  /* cursor light + hero parallax */
-  const cur = add("fx-cursor"); let mx = innerWidth / 2, my = innerHeight / 2, cxp = mx, cyp = my;
-  addEventListener("pointermove", (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
-  const me = document.getElementById("me"), word = document.querySelector(".hero .word"), skills = document.querySelector(".hero .skills");
-  const follow = () => { cxp += (mx - cxp) * 0.12; cyp += (my - cyp) * 0.12; cur.style.transform = `translate(${cxp}px,${cyp}px)`;
-    const nx = mx / innerWidth - 0.5, ny = my / innerHeight - 0.5;
-    if (me) me.style.transform = `translateX(calc(-46% + ${nx * -14}px)) translateY(${ny * -8}px)`;
-    if (word) word.style.transform = `translateX(calc(-50% + ${nx * 22}px)) translateY(${ny * 10}px)`;
-    if (skills) skills.style.transform = `translate(${nx * -10}px,${ny * -6}px)`;
-    requestAnimationFrame(follow); };
-  if (!reduceM && matchMedia("(hover:hover)").matches) requestAnimationFrame(follow);
-  /* section titles */
-  const hs = document.querySelectorAll(".slide h2");
-  if ("IntersectionObserver" in window) { const ho = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); ho.unobserve(e.target); } }), { threshold: 0.4 }); hs.forEach((h) => ho.observe(h)); } else hs.forEach((h) => h.classList.add("in"));
-  /* card tilt + glare */
-  if (matchMedia("(hover:hover)").matches && !reduceM) document.querySelectorAll(".card").forEach((c) => {
-    const gl = document.createElement("span"); gl.className = "glare"; c.appendChild(gl);
-    c.addEventListener("pointermove", (e) => { const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      c.classList.add("tilting"); c.style.transform = `perspective(900px) rotateY(${(px - 0.5) * 14}deg) rotateX(${(0.5 - py) * 12}deg) translateZ(14px) scale(1.03)`;
-      c.style.setProperty("--gx", px * 100 + "%"); c.style.setProperty("--gy", py * 100 + "%"); });
-    c.addEventListener("pointerleave", () => { c.classList.remove("tilting"); c.style.transform = ""; });
-  });
-})();
 </script>
 
 </body></html>
