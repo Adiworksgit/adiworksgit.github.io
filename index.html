@@ -475,6 +475,15 @@ body.pop .deck { animation: popUp 0.6s cubic-bezier(0.2, 1.35, 0.4, 1) both; }
 @keyframes tgblink{50%{opacity:0}}
 @keyframes tgring{from{transform:scale(1);opacity:1}to{transform:scale(1.9);opacity:0}}
 @keyframes tgup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+.bgm-btn{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;align-items:center;gap:9px;padding:9px 14px 9px 12px;border-radius:999px;border:1px solid rgba(229,20,27,.6);background:rgba(10,0,1,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font:500 12px/1 Poppins,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .5s,transform .5s,border-color .3s}
+.bgm-btn.show{opacity:1;transform:none;pointer-events:auto}
+.bgm-btn:hover{border-color:#E5141B}
+.bgm-btn .eq{display:flex;align-items:flex-end;gap:2px;height:14px}
+.bgm-btn .eq i{width:3px;height:3px;background:#E5141B;border-radius:1px}
+.bgm-btn.on .eq i{animation:eqb .9s ease-in-out infinite}
+.bgm-btn.on .eq i:nth-child(2){animation-delay:.2s}.bgm-btn.on .eq i:nth-child(3){animation-delay:.4s}.bgm-btn.on .eq i:nth-child(4){animation-delay:.1s}
+@keyframes eqb{0%,100%{height:3px}50%{height:14px}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nogreen" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0.45 0.15 0.4 0 0  0 0 1 0 0  0 0 0 1 0"/></filter></svg>
@@ -661,6 +670,28 @@ body.pop .deck { animation: popUp 0.6s cubic-bezier(0.2, 1.35, 0.4, 1) both; }
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
+/* background music: starts with the leopard intro (needs a tap/sound permission), loops quietly, pauses while a video plays */
+window.BGM = (() => {
+  const a = new Audio("audio/bg.mp3"); a.loop = true; a.preload = "auto"; a.volume = 0;
+  const TARGET = 0.35; let userOff = false, held = 0, fadeT;
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "bgm-btn"; btn.setAttribute("aria-label", "Background music");
+  btn.innerHTML = '<span class="eq"><i></i><i></i><i></i><i></i></span><span class="lbl">Music</span>';
+  document.body.appendChild(btn);
+  const fade = (to, ms, done) => { clearInterval(fadeT); const from = a.volume, t0 = performance.now(); fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = from + (to - from) * k; if (k >= 1) { clearInterval(fadeT); done && done(); } }, 40); };
+  const ui = () => { const on = !a.paused && !userOff; btn.classList.toggle("on", on); btn.querySelector(".lbl").textContent = on ? "Music on" : "Music off"; };
+  const play = () => { if (userOff || held > 0) return; a.play().then(() => { btn.classList.add("show"); fade(TARGET, 2200); ui(); }).catch(() => { btn.classList.add("show"); ui(); }); };
+  const pause = () => fade(0, 400, () => { a.pause(); ui(); });
+  btn.addEventListener("click", () => { userOff = !userOff; userOff ? pause() : play(); ui(); });
+  /* if the browser blocked it, start on the first tap anywhere */
+  addEventListener("pointerdown", () => { if (a.paused && !userOff && held === 0 && started) play(); }, { passive: true });
+  let started = false;
+  return {
+    start: () => { started = true; play(); },
+    hold: () => { held++; pause(); },
+    release: () => { held = Math.max(0, held - 1); if (held === 0) play(); }
+  };
+})();
+
 /* black leopard intro with roar sound. Browsers only allow sound after a tap, so if sound is blocked we show a "tap to enter" screen first. */
 {
   const intro = document.getElementById("intro"), iv = document.getElementById("introV");
@@ -668,9 +699,9 @@ const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
   let ended = false, started = false, revealed = false, watching = false;
   document.documentElement.style.overflow = "hidden";
   const finish = () => { if (ended) return; ended = true; intro.classList.add("done"); document.body.classList.add("pop"); document.documentElement.style.overflow = ""; setTimeout(() => intro.remove(), 1200); };
-  const reveal = () => { if (revealed) return; revealed = true; intro.classList.add("reveal"); setTimeout(finish, 1100); };
+  const reveal = () => { if (revealed) return; revealed = true; window.BGM && BGM.start(); intro.classList.add("reveal"); setTimeout(finish, 1100); };
   const watch = () => { if (revealed) return; const d = iv.duration || 3.9; if (iv.currentTime >= d - 1.0) reveal(); else requestAnimationFrame(watch); };
-  const go = () => { if (!watching) { watching = true; requestAnimationFrame(watch); } };
+  const go = () => { if (!watching) { watching = true; requestAnimationFrame(watch); window.BGM && BGM.start(); } };
   const gate = document.createElement("button");
   gate.className = "tapgate"; gate.type = "button";
   gate.innerHTML = '<span class="tg-bg"></span><span class="tg-shade"></span><span class="tg-bar tg-top"></span><span class="tg-bar tg-bot"></span>'
@@ -705,11 +736,11 @@ if (!reduce && "IntersectionObserver" in window) {
 /* click a card → full video with sound */
 const lb = document.getElementById("lb"), lbv = document.getElementById("lbv");
 const openLB = (src, start) => {
-  lbv.src = src; lb.hidden = false; document.body.style.overflow = "hidden";
+  window.BGM && BGM.hold(); lbv.src = src; lb.hidden = false; document.body.style.overflow = "hidden";
   lbv.addEventListener("loadedmetadata", () => { if (start) lbv.currentTime = start; lbv.play().catch(() => {}); }, { once: true });
   document.getElementById("lbx").focus();
 };
-const closeLB = () => { lbv.pause(); lbv.removeAttribute("src"); lbv.load(); lb.hidden = true; document.body.style.overflow = ""; };
+const closeLB = () => { if (lb.hidden) return; window.BGM && BGM.release(); lbv.pause(); lbv.removeAttribute("src"); lbv.load(); lb.hidden = true; document.body.style.overflow = ""; };
 document.querySelectorAll(".card").forEach((c) => c.addEventListener("click", (e) => { e.preventDefault(); if (!c.dataset.full) return; openLB(c.dataset.full, parseFloat(c.dataset.start || "0")); }));
 document.getElementById("lbx").addEventListener("click", closeLB);
 lb.addEventListener("click", (e) => { if (e.target === lb) closeLB(); });
@@ -717,7 +748,7 @@ addEventListener("keydown", (e) => { if (e.key === "Escape" && !lb.hidden) close
 
 /* showreel sound toggle */
 const reelV = document.getElementById("reelVid"), snd = document.getElementById("snd");
-snd.addEventListener("click", () => { reelV.muted = !reelV.muted; if (!reelV.muted) { reelV.play().catch(() => {}); } snd.textContent = reelV.muted ? "Sound on" : "Sound off"; });
+snd.addEventListener("click", () => { reelV.muted = !reelV.muted; if (window.BGM) { reelV.muted ? BGM.release() : BGM.hold(); } if (!reelV.muted) { reelV.play().catch(() => {}); } snd.textContent = reelV.muted ? "Sound on" : "Sound off"; });
 
 /* raw vs edit slider, both videos kept in sync */
 const cmp = document.getElementById("cmp"), cut = document.getElementById("cut"), rawV = document.getElementById("rawV"), edV = document.getElementById("edV");
