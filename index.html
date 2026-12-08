@@ -741,7 +741,7 @@ window.BGM = (() => {
   document.body.appendChild(btn);
   const fade = (to, ms, done) => { clearInterval(fadeT); const from = a.volume, t0 = performance.now(); fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = from + (to - from) * k; if (k >= 1) { clearInterval(fadeT); done && done(); } }, 40); };
   const ui = () => { const on = !a.paused && !userOff; btn.classList.toggle("on", on); btn.querySelector(".lbl").textContent = on ? "Music on" : "Music off"; };
-  const play = () => { if (userOff || held > 0) return; a.play().then(() => { btn.classList.add("show"); fade(TARGET, 2200); ui(); }).catch(() => { btn.classList.add("show"); ui(); }); };
+  const play = () => { if (userOff || held > 0) return; a.play().then(() => { btn.classList.add("show"); fade(TARGET, 900); ui(); }).catch(() => { btn.classList.add("show"); ui(); }); };
   const pause = () => fade(0, 400, () => { a.pause(); ui(); });
   btn.addEventListener("click", () => { userOff = !userOff; userOff ? pause() : play(); ui(); });
   /* if the browser blocked it, start on the first tap anywhere */
@@ -759,7 +759,7 @@ window.BGM = (() => {
    Sound needs a tap, so a "tap to enter" screen shows first when the browser blocks audio. Falls back to the plain leopard video without WebGL. */
 {
   const intro = document.getElementById("intro"), iv = document.getElementById("introV"), skipB = document.getElementById("introSkip");
-  iv.poster = "intro/leopard.jpg"; iv.src = "intro/leopard.mp4"; iv.muted = false; iv.volume = 1; iv.preload = "auto";
+  iv.poster = "intro/intro_cut.jpg"; iv.src = "intro/intro_cut.mp4"; iv.muted = false; iv.volume = 1; iv.preload = "auto";
   let ended = false, begun = false, cine = null;
   document.documentElement.style.overflow = "hidden";
   const finish = () => { if (ended) return; ended = true; window.BGM && BGM.start(); intro.classList.add("done"); document.body.classList.add("pop"); document.documentElement.style.overflow = ""; setTimeout(() => intro.remove(), 1200); };
@@ -767,17 +767,13 @@ window.BGM = (() => {
   const plain = () => {
     intro.classList.add("plain");
     iv.currentTime = 0; iv.play().catch(() => {});
-    const w = () => { if (ended) return; if (iv.currentTime >= (iv.duration || 3.9) - 1) { intro.classList.add("reveal"); setTimeout(finish, 1000); } else requestAnimationFrame(w); };
-    requestAnimationFrame(w); iv.addEventListener("ended", finish); window.BGM && BGM.start();
+    let music = false;
+    const w = () => { if (ended) return;
+      if (!music && iv.currentTime >= 2.95) { music = true; window.BGM && BGM.start(); }
+      if (iv.currentTime >= (iv.duration || 7.6) - 0.3) { intro.classList.add("reveal"); setTimeout(finish, 450); } else requestAnimationFrame(w); };
+    requestAnimationFrame(w); iv.addEventListener("ended", finish);
   };
-  const begin = () => {
-    if (begun) return; begun = true;
-    if (!hasGL) return plain();
-    iv.classList.add("cine-src");
-    import("./intro/cine.js").then((m) => {
-      cine = m.runCine({ container: intro, video: iv, onRoarStart: () => window.BGM && BGM.start(), onDone: finish });
-    }).catch(plain);
-  };
+  const begin = () => { if (begun) return; begun = true; plain(); };
   skipB.hidden = false; skipB.addEventListener("click", () => { cine ? cine.skip() : finish(); });
   const gate = document.createElement("button");
   gate.className = "tapgate"; gate.type = "button";
@@ -791,7 +787,6 @@ window.BGM = (() => {
   /* unlock audio inside the tap, then run the film */
   gate.addEventListener("click", () => {
     gate.dataset.gone = 1; gate.classList.add("out"); setTimeout(() => gate.remove(), 700);
-    const p = iv.play(); if (p && p.then) p.then(() => { iv.pause(); iv.currentTime = 0; }).catch(() => {});
     window.BGM && BGM.unlock && BGM.unlock();
     begin();
   }, { once: true });
