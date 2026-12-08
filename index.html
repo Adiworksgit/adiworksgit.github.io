@@ -446,11 +446,35 @@ body.pop .deck { animation: popUp 0.6s cubic-bezier(0.2, 1.35, 0.4, 1) both; }
 @keyframes popUp { from { transform: scale(0.95); } to { transform: none; } }
 .word { font-family: "Oswald", "Arial Narrow", sans-serif; font-weight: 300; font-size: 22.5cqw; letter-spacing: 0.4cqw; top: 6.2cqw; }
 
-.tapgate{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border:0;margin:0;padding:0;cursor:pointer;background:radial-gradient(ellipse at 50% 45%,#5a0408 0%,#1a0103 65%,#0a0001 100%);color:#fff;font-family:Oswald,"Arial Narrow",sans-serif;-webkit-tap-highlight-color:transparent}
-.tapgate .tg-name{font-weight:300;font-size:clamp(34px,7vw,88px);letter-spacing:.12em}
-.tapgate .tg-cta{font-weight:400;font-size:clamp(14px,1.6vw,18px);letter-spacing:.35em;text-transform:uppercase;padding:12px 26px;border:1px solid rgba(255,59,64,.8);border-radius:999px;color:#ff3b40;animation:tgpulse 1.6s ease-in-out infinite}
-.tapgate .tg-sub{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.45)}
-@keyframes tgpulse{0%,100%{box-shadow:0 0 0 0 rgba(229,20,27,.5)}50%{box-shadow:0 0 0 12px rgba(229,20,27,0)}}
+.tapgate{position:absolute;inset:0;z-index:5;display:block;border:0;margin:0;padding:0;cursor:pointer;background:#0a0001;color:#fff;font-family:Oswald,"Arial Narrow",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.tapgate .tg-bg{position:absolute;inset:-4%;background:url(intro/leopard.jpg) center/cover no-repeat;filter:brightness(.6) saturate(1.2) contrast(1.1);animation:tgzoom 14s ease-out forwards}
+.tapgate .tg-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(10,0,1,.15) 0%,rgba(10,0,1,.55) 55%,rgba(5,0,0,.92) 100%),linear-gradient(180deg,rgba(90,4,8,.35),rgba(10,0,1,.2) 40%,rgba(10,0,1,.75))}
+.tapgate .tg-shade::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.tapgate .tg-bar{position:absolute;left:0;right:0;height:7vh;background:#000}
+.tapgate .tg-top{top:0}.tapgate .tg-bot{bottom:0}
+.tapgate .tg-c{position:absolute;width:44px;height:44px;border:2px solid rgba(255,255,255,.75)}
+.tapgate .tl{top:calc(7vh + 22px);left:28px;border-right:0;border-bottom:0}.tapgate .tr{top:calc(7vh + 22px);right:28px;border-left:0;border-bottom:0}
+.tapgate .bl{bottom:calc(7vh + 22px);left:28px;border-right:0;border-top:0}.tapgate .br{bottom:calc(7vh + 22px);right:28px;border-left:0;border-top:0}
+.tapgate .tg-rec{position:absolute;top:calc(7vh + 34px);left:90px;font-size:14px;letter-spacing:.25em;display:flex;align-items:center;gap:8px}
+.tapgate .tg-rec i{width:10px;height:10px;border-radius:50%;background:#E5141B;box-shadow:0 0 10px #E5141B;animation:tgblink 1s steps(2) infinite}
+.tapgate .tg-tc{position:absolute;top:calc(7vh + 34px);right:90px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;color:#ff3b40;letter-spacing:.08em}
+.tapgate .tg-meta{position:absolute;bottom:calc(7vh + 34px);left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.35em;color:rgba(255,255,255,.5);white-space:nowrap}
+.tapgate .tg-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:0 20px}
+.tapgate .tg-kick{font-size:clamp(12px,1.3vw,16px);letter-spacing:.5em;text-transform:uppercase;color:#ff3b40;animation:tgup .9s .1s both}
+.tapgate .tg-name{font-weight:300;font-size:clamp(46px,9vw,140px);line-height:.95;letter-spacing:.06em;text-shadow:0 6px 40px rgba(0,0,0,.6);animation:tgup .9s .25s both}
+.tapgate .tg-name b{font-weight:500;color:transparent;-webkit-text-stroke:1.5px #fff}
+.tapgate .tg-play{position:relative;width:84px;height:84px;margin-top:14px;border-radius:50%;background:#E5141B;display:grid;place-items:center;box-shadow:0 0 40px rgba(229,20,27,.6);transition:transform .25s;animation:tgup .9s .45s both}
+.tapgate:hover .tg-play{transform:scale(1.08)}
+.tapgate .tg-play svg{width:34px;height:34px;fill:#fff;margin-left:4px}
+.tapgate .tg-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(229,20,27,.7);animation:tgring 2s ease-out infinite}
+.tapgate .tg-ring.r2{animation-delay:1s}
+.tapgate .tg-cta{font-size:clamp(13px,1.4vw,17px);letter-spacing:.45em;text-transform:uppercase;animation:tgup .9s .55s both}
+.tapgate .tg-sub{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.45);animation:tgup .9s .65s both}
+@media (max-width:640px){.tapgate .tg-c{width:28px;height:28px}.tapgate .tl,.tapgate .bl{left:16px}.tapgate .tr,.tapgate .br{right:16px}.tapgate .tg-rec{left:56px;font-size:12px}.tapgate .tg-tc{right:56px;font-size:12px}.tapgate .tg-meta{font-size:10px;letter-spacing:.2em}.tapgate .tg-name b{-webkit-text-stroke:1px #fff}.tapgate .tg-kick{letter-spacing:.25em;font-size:11px}.tapgate .tg-name{font-size:17vw}.tapgate .tg-sub{letter-spacing:.12em}}
+@keyframes tgzoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes tgblink{50%{opacity:0}}
+@keyframes tgring{from{transform:scale(1);opacity:1}to{transform:scale(1.9);opacity:0}}
+@keyframes tgup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nogreen" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0.45 0.15 0.4 0 0  0 0 1 0 0  0 0 0 1 0"/></filter></svg>
@@ -649,10 +673,16 @@ const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const go = () => { if (!watching) { watching = true; requestAnimationFrame(watch); } };
   const gate = document.createElement("button");
   gate.className = "tapgate"; gate.type = "button";
-  gate.innerHTML = '<span class="tg-name">ADITYA TIWARI</span><span class="tg-cta">Tap to enter</span><span class="tg-sub">sound on</span>';
+  gate.innerHTML = '<span class="tg-bg"></span><span class="tg-shade"></span><span class="tg-bar tg-top"></span><span class="tg-bar tg-bot"></span>'
+    + '<span class="tg-c tl"></span><span class="tg-c tr"></span><span class="tg-c bl"></span><span class="tg-c br"></span>'
+    + '<span class="tg-rec"><i></i>REC</span><span class="tg-tc">00:00:00:00</span><span class="tg-meta">SHOWREEL · BENGALURU · 2026</span>'
+    + '<span class="tg-mid"><span class="tg-kick">Video Editor &amp; Motion Designer</span><span class="tg-name">ADITYA <b>TIWARI</b></span>'
+    + '<span class="tg-play"><span class="tg-ring"></span><span class="tg-ring r2"></span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>'
+    + '<span class="tg-cta">Tap to enter</span><span class="tg-sub">Turn sound on for the full experience</span></span>';
+  { let f = 0; const tc = gate.querySelector(".tg-tc"); const tick = () => { if (gate.dataset.gone) return; f++; const fr = f % 24, sec = Math.floor(f / 24) % 60, mn = Math.floor(f / 1440); tc.textContent = "00:" + String(mn).padStart(2, "0") + ":" + String(sec).padStart(2, "0") + ":" + String(fr).padStart(2, "0"); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
   const showGate = () => {
     intro.appendChild(gate);
-    gate.addEventListener("click", () => { gate.remove(); iv.currentTime = 0; iv.muted = false; iv.play().then(go).catch(reveal); }, { once: true });
+    gate.addEventListener("click", () => { gate.dataset.gone = 1; gate.remove(); iv.currentTime = 0; iv.muted = false; iv.play().then(go).catch(reveal); }, { once: true });
   };
   const start = () => {
     if (started) return; started = true;
