@@ -747,13 +747,13 @@ const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 /* background music: starts with the leopard intro (needs a tap/sound permission), loops quietly, pauses while a video plays */
 window.BGM = (() => {
   const a = new Audio("audio/bg.mp3"); a.loop = true; a.preload = "auto"; a.volume = 0;
-  const TARGET = 0.35; let userOff = false, held = 0, fadeT;
+  let target = 0.12, fadeMs = 3500; let userOff = false, held = 0, fadeT; /* soft while the intro plays, raised a little after */
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "bgm-btn"; btn.setAttribute("aria-label", "Background music");
   btn.innerHTML = '<span class="eq"><i></i><i></i><i></i><i></i></span><span class="lbl">Music</span>';
   document.body.appendChild(btn);
   const fade = (to, ms, done) => { clearInterval(fadeT); const from = a.volume, t0 = performance.now(); fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = from + (to - from) * k; if (k >= 1) { clearInterval(fadeT); done && done(); } }, 40); };
   const ui = () => { const on = !a.paused && !userOff; btn.classList.toggle("on", on); btn.querySelector(".lbl").textContent = on ? "Music on" : "Music off"; };
-  const play = () => { if (userOff || held > 0) return; a.play().then(() => { btn.classList.add("show"); fade(TARGET, 250); ui(); }).catch(() => { btn.classList.add("show"); ui(); }); };
+  const play = () => { if (userOff || held > 0) return; a.play().then(() => { btn.classList.add("show"); fade(target, fadeMs); ui(); dispatchEvent(new Event("bgm-on")); }).catch(() => { btn.classList.add("show"); ui(); dispatchEvent(new Event("bgm-blocked")); }); };
   const pause = () => fade(0, 400, () => { a.pause(); ui(); });
   btn.addEventListener("click", () => { userOff = !userOff; userOff ? pause() : play(); ui(); });
   /* if the browser blocked it, start on the first tap anywhere */
@@ -762,6 +762,7 @@ window.BGM = (() => {
   return {
     unlock: () => { a.volume = 0; a.play().then(() => { a.pause(); a.currentTime = 0; }).catch(() => {}); },
     start: () => { started = true; play(); },
+    level: (v, ms) => { target = v; fadeMs = ms; if (!a.paused && !userOff && held === 0) fade(v, ms); },
     hold: () => { held++; pause(); },
     release: () => { held = Math.max(0, held - 1); if (held === 0) play(); }
   };
@@ -772,10 +773,10 @@ window.BGM = (() => {
 {
   const intro = document.getElementById("intro"), iv = document.getElementById("introV"), skipB = document.getElementById("introSkip");
   /* intro film: the leopard clip, cut right after the roar (ends before the glass breaks) */
-  iv.muted = false; iv.volume = 1;
+  iv.muted = true; iv.defaultMuted = true;
   let ended = false, begun = false, cine = null;
   document.documentElement.style.overflow = "hidden";
-  const finish = () => { if (ended) return; ended = true; window.INTRO_DONE = true; dispatchEvent(new Event("introdone")); window.BGM && BGM.start(); intro.classList.add("done"); document.body.classList.add("pop"); document.documentElement.style.overflow = ""; setTimeout(() => intro.remove(), 1200); };
+  const finish = () => { if (ended) return; ended = true; window.INTRO_DONE = true; dispatchEvent(new Event("introdone")); window.BGM && (BGM.start(), BGM.level(0.2, 5000)); intro.classList.add("done"); document.body.classList.add("pop"); document.documentElement.style.overflow = ""; setTimeout(() => intro.remove(), 1200); };
   const hasGL = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } })();
   const plain = () => {
     intro.classList.add("plain");
@@ -792,7 +793,7 @@ window.BGM = (() => {
   /* layered intro: the new leopard clip is cut out (colour on top half, mask on bottom half of leopard_roar_alpha.mp4),
      so the typography bursts out BEHIND him on the roar */
   const av = document.createElement("video");
-  av.src = "intro/leopard_roar_alpha.mp4?v=1"; av.playsInline = true; av.setAttribute("playsinline", ""); av.preload = "auto"; av.muted = false; av.className = "cine-src";
+  av.src = "intro/leopard_roar_alpha.mp4?v=1"; av.playsInline = true; av.setAttribute("playsinline", ""); av.preload = "auto"; av.muted = true; av.defaultMuted = true; av.setAttribute("muted", ""); av.className = "cine-src";
   intro.appendChild(av); try { av.load(); } catch (e) {}
   const motion = () => {
     const mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
@@ -845,11 +846,7 @@ window.BGM = (() => {
     };
     const p = av.play();
     const fallback = () => { stage.remove(); intro.classList.remove("lp-on"); iv.style.display = ""; plain(); };
-    if (p && p.then) p.then(() => requestAnimationFrame(loop)).catch(() => {
-      /* browser blocked sound: run the film muted, any tap turns the sound on */
-      av.muted = true; intro.classList.add("muted");
-      av.play().then(() => requestAnimationFrame(loop)).catch(fallback);
-    });
+    if (p && p.then) p.then(() => requestAnimationFrame(loop)).catch(fallback);
     else requestAnimationFrame(loop);
     cine = { skip: () => { try { av.pause(); } catch (e) {} end(); } };
   };
@@ -860,10 +857,11 @@ window.BGM = (() => {
   const hint = document.createElement("button"); hint.type = "button"; hint.className = "snd-hint";
   hint.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>Tap for sound';
   intro.appendChild(hint);
+  addEventListener("bgm-blocked", () => { if (!ended) intro.classList.add("muted"); });
+  addEventListener("bgm-on", () => intro.classList.remove("muted"));
   const soundOn = () => {
     removeEventListener("pointerdown", soundOn); removeEventListener("keydown", soundOn);
     intro.classList.remove("muted");
-    if (!ended) { av.muted = false; av.volume = 1; iv.muted = false; }
     window.BGM && BGM.start();
   };
   addEventListener("pointerdown", soundOn, { passive: true }); addEventListener("keydown", soundOn);
