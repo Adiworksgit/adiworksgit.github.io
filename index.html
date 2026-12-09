@@ -12,6 +12,12 @@
 .intro.reveal{background:transparent !important}
 .intro.reveal video{opacity:0 !important}
 .intro.done{opacity:0 !important;visibility:hidden;pointer-events:none;transform:none !important}
+
+/* small "tap for sound" pill, only while the intro plays muted */
+.snd-hint{position:absolute;left:max(16px,3vw);bottom:max(16px,3vw);z-index:4;display:none;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;font:600 12px/1 Oswald,"Arial Narrow",sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;animation:sndPulse 1.6s ease-in-out infinite}
+.snd-hint svg{width:16px;height:16px;fill:#ff3b40}
+.intro.muted .snd-hint{display:flex}
+@keyframes sndPulse{50%{border-color:rgba(229,20,27,.9)}}
 /* big header word: same shadow as before, but fixed instead of re-drawn every frame */
 .word { animation: none !important; filter: drop-shadow(0 1.4cqw 3cqw rgba(0,0,0,0.55)); }
 @media (hover: none), (max-width: 900px) {
@@ -740,7 +746,7 @@ const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 /* background music: starts with the leopard intro (needs a tap/sound permission), loops quietly, pauses while a video plays */
 window.BGM = (() => {
-  const a = new Audio("audio/bg.mp3"); a.loop = true; a.preload = "none"; a.volume = 0;
+  const a = new Audio("audio/bg.mp3"); a.loop = true; a.preload = "auto"; a.volume = 0;
   const TARGET = 0.35; let userOff = false, held = 0, fadeT;
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "bgm-btn"; btn.setAttribute("aria-label", "Background music");
   btn.innerHTML = '<span class="eq"><i></i><i></i><i></i><i></i></span><span class="lbl">Music</span>';
@@ -838,28 +844,30 @@ window.BGM = (() => {
       requestAnimationFrame(loop);
     };
     const p = av.play();
-    if (p && p.then) p.then(() => requestAnimationFrame(loop)).catch(() => { stage.remove(); intro.classList.remove("lp-on"); iv.style.display = ""; plain(); });
+    const fallback = () => { stage.remove(); intro.classList.remove("lp-on"); iv.style.display = ""; plain(); };
+    if (p && p.then) p.then(() => requestAnimationFrame(loop)).catch(() => {
+      /* browser blocked sound: run the film muted, any tap turns the sound on */
+      av.muted = true; intro.classList.add("muted");
+      av.play().then(() => requestAnimationFrame(loop)).catch(fallback);
+    });
     else requestAnimationFrame(loop);
     cine = { skip: () => { try { av.pause(); } catch (e) {} end(); } };
   };
   const begin = () => { if (begun) return; begun = true; motion(); };
   skipB.hidden = false; skipB.addEventListener("click", () => { cine ? cine.skip() : finish(); });
-  const gate = document.createElement("button");
-  gate.className = "tapgate"; gate.type = "button";
-  gate.innerHTML = '<span class="tg-bg"></span><span class="tg-shade"></span><span class="tg-bar tg-top"></span><span class="tg-bar tg-bot"></span>'
-    + '<span class="tg-c tl"></span><span class="tg-c tr"></span><span class="tg-c bl"></span><span class="tg-c br"></span>'
-    + '<span class="tg-rec"><i></i>REC</span><span class="tg-tc">00:00:00:00</span><span class="tg-meta">SHOWREEL · BENGALURU · 2026</span>'
-    + '<span class="tg-mid"><span class="tg-kick">Video Editor &amp; Motion Designer</span><span class="tg-name">ADITYA <b>TIWARI</b></span>'
-    + '<span class="tg-play"><span class="tg-ring"></span><span class="tg-ring r2"></span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>'
-    + '<span class="tg-cta">Tap to enter</span><span class="tg-sub">Turn sound on for the full experience</span></span>';
-  { let f = 0; const tc = gate.querySelector(".tg-tc"); const tick = () => { if (gate.dataset.gone) return; f++; const fr = f % 24, sec = Math.floor(f / 24) % 60, mn = Math.floor(f / 1440); tc.textContent = "00:" + String(mn).padStart(2, "0") + ":" + String(sec).padStart(2, "0") + ":" + String(fr).padStart(2, "0"); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
-  /* unlock audio inside the tap, then run the film */
-  gate.addEventListener("click", () => {
-    gate.dataset.gone = 1; gate.classList.add("out"); setTimeout(() => gate.remove(), 700);
-    window.BGM && BGM.unlock && BGM.unlock();
-    begin();
-  }, { once: true });
-  intro.appendChild(gate);
+  /* no "tap to enter" screen: the film starts on its own. Browsers only allow sound after the visitor's first tap,
+     so if it starts muted, a small hint shows and the first tap/key anywhere turns the roar and music on. */
+  const hint = document.createElement("button"); hint.type = "button"; hint.className = "snd-hint";
+  hint.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>Tap for sound';
+  intro.appendChild(hint);
+  const soundOn = () => {
+    removeEventListener("pointerdown", soundOn); removeEventListener("keydown", soundOn);
+    intro.classList.remove("muted");
+    if (!ended) { av.muted = false; av.volume = 1; iv.muted = false; }
+    window.BGM && BGM.start();
+  };
+  addEventListener("pointerdown", soundOn, { passive: true }); addEventListener("keydown", soundOn);
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", begin, { once: true }); else begin();
 }
 
 /* previews play only while on screen */
