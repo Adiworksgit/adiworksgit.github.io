@@ -741,7 +741,7 @@ window.BGM = (() => {
   document.body.appendChild(btn);
   const fade = (to, ms, done) => { clearInterval(fadeT); const from = a.volume, t0 = performance.now(); fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = from + (to - from) * k; if (k >= 1) { clearInterval(fadeT); done && done(); } }, 40); };
   const ui = () => { const on = !a.paused && !userOff; btn.classList.toggle("on", on); btn.querySelector(".lbl").textContent = on ? "Music on" : "Music off"; };
-  const play = () => { if (userOff || held > 0) return; a.play().then(() => { btn.classList.add("show"); fade(TARGET, 900); ui(); }).catch(() => { btn.classList.add("show"); ui(); }); };
+  const play = () => { if (userOff || held > 0) return; a.play().then(() => { btn.classList.add("show"); fade(TARGET, 250); ui(); }).catch(() => { btn.classList.add("show"); ui(); }); };
   const pause = () => fade(0, 400, () => { a.pause(); ui(); });
   btn.addEventListener("click", () => { userOff = !userOff; userOff ? pause() : play(); ui(); });
   /* if the browser blocked it, start on the first tap anywhere */
@@ -776,7 +776,7 @@ window.BGM = (() => {
   /* motion-design version: the leopard is cut out (colour on top half, mask on bottom half of leopard_alpha.mp4),
      typography bursts BEHIND him on the roar, then the portfolio is revealed from behind him as he walks away */
   const av = document.createElement("video");
-  av.src = "intro/leopard_alpha.mp4?v=12"; av.playsInline = true; av.setAttribute("playsinline", ""); av.preload = "auto"; av.muted = false; av.className = "cine-src";
+  av.src = "intro/leopard_alpha.mp4?v=14"; av.playsInline = true; av.setAttribute("playsinline", ""); av.preload = "auto"; av.muted = false; av.className = "cine-src";
   intro.appendChild(av); try { av.load(); } catch (e) {}
   const motion = () => {
     const mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
@@ -803,19 +803,19 @@ window.BGM = (() => {
     [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach((k) => g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE)); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
     g.viewport(0, 0, VW, VH);
     const seg = (t, a, z) => Math.min(1, Math.max(0, (t - a) / (z - a))), ez = (k) => 1 - Math.pow(1 - k, 3);
-    // timeline: eyes in the dark 0-0.9, leopard comes forward 0.9-1.58, roar 1.58-3.0, walks away 3.0-4.2
-    const T_TYPE = 1.7, T_CALM = 2.95, T_REV = 3.0, T_REV_END = 4.3;
+    // timeline: leopard walks in 0-1.0, roar 1.0-2.4, walks away 2.4-3.6
+    const T_TYPE = 1.15, T_CALM = 2.45, T_REV = 2.5, T_REV_END = 3.75;
     let typeOn = false, typeOut = false, revealing = false, music = false, done2 = false, lastT = -1, endedAt = 0;
     const end = () => { if (done2) return; done2 = true; finish(); };
     const loop = (now) => {
       if (done2) return;
       if (av.ended && !endedAt) endedAt = now;
-      const t = endedAt ? (av.duration || 4.2) + (now - endedAt) / 1000 : av.currentTime;
+      const t = endedAt ? (av.duration || 3.6) + (now - endedAt) / 1000 : av.currentTime;
       if (!endedAt && av.readyState >= 2 && av.currentTime !== lastT) { lastT = av.currentTime;
         b2.drawImage(av, 0, 0, VW, VH, 0, 0, VW, VH);
         g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, av); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
       }
-      if (!music && t > 1.55) { music = true; window.BGM && BGM.start(); }
+      if (!music) { music = true; window.BGM && BGM.start(); }
       if (!typeOn && t > T_TYPE) { typeOn = true; stage.classList.add("roar"); }
       if (!typeOut && t > T_CALM) { typeOut = true; stage.classList.add("calm"); }
       fg.style.opacity = String(1 - seg(t, T_REV_END - 0.55, T_REV_END));
