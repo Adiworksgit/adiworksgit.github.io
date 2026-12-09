@@ -784,6 +784,7 @@ window.BGM = (() => {
     iv.currentTime = 0; iv.play().catch(() => { iv.muted = true; iv.play().catch(finish); });
     let music = false;
     const w = () => { if (ended) return;
+      roarAt(iv.currentTime);
       if (!music && iv.currentTime > 0.05) { music = true; window.BGM && BGM.start(); }
       if (iv.currentTime >= (iv.duration || 5.5) - 0.6) { intro.classList.add("reveal"); setTimeout(finish, 1100); } else requestAnimationFrame(w); };
     requestAnimationFrame(w); iv.addEventListener("ended", finish);
@@ -795,6 +796,8 @@ window.BGM = (() => {
   const av = document.createElement("video");
   av.src = "intro/leopard_roar_alpha.mp4?v=1"; av.playsInline = true; av.setAttribute("playsinline", ""); av.preload = "auto"; av.muted = true; av.defaultMuted = true; av.setAttribute("muted", ""); av.className = "cine-src";
   intro.appendChild(av); try { av.load(); } catch (e) {}
+  const roar = new Audio("intro/roar.mp3?v=1"); roar.preload = "auto"; roar.volume = 0.75;
+  let roarOn = false; const roarAt = (t) => { if (!roarOn && t >= 2.95) { roarOn = true; roar.play().catch(() => {}); } };
   const motion = () => {
     const mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
     const stage = mk("div", "lp-stage"), group = mk("div", "lp-group"), bg = mk("canvas", "lp-bg"), type = mk("div", "lp-type"), ring = mk("div", "lp-ring"), ring2 = mk("div", "lp-ring r2"), fg = mk("canvas", "lp-fg");
@@ -833,6 +836,7 @@ window.BGM = (() => {
         g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, av); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
       }
       if (!music) { music = true; window.BGM && BGM.start(); }
+      roarAt(t);
       if (!typeOn && t > T_TYPE) { typeOn = true; stage.classList.add("roar"); }
       if (!typeOut && t > T_CALM) { typeOut = true; stage.classList.add("calm"); }
       fg.style.opacity = String(1 - seg(t, T_REV_END - 0.55, T_REV_END));
@@ -848,7 +852,7 @@ window.BGM = (() => {
     const fallback = () => { stage.remove(); intro.classList.remove("lp-on"); iv.style.display = ""; plain(); };
     if (p && p.then) p.then(() => requestAnimationFrame(loop)).catch(fallback);
     else requestAnimationFrame(loop);
-    cine = { skip: () => { try { av.pause(); } catch (e) {} end(); } };
+    cine = { skip: () => { try { av.pause(); roar.pause(); } catch (e) {} end(); } };
   };
   const begin = () => { if (begun) return; begun = true; motion(); };
   skipB.hidden = false; skipB.addEventListener("click", () => { cine ? cine.skip() : finish(); });
