@@ -513,6 +513,36 @@ body.pop .deck { animation: popUp 0.6s cubic-bezier(0.2, 1.35, 0.4, 1) both; }
 .tapgate.out{opacity:0;transform:scale(1.06);transition:opacity .6s ease,transform .6s ease}
 @media (max-width:640px){.cine-hud .c{width:28px;height:28px}.cine-hud .tl,.cine-hud .bl{left:16px}.cine-hud .tr,.cine-hud .br{right:16px}.cine-hud .rec{left:56px;font-size:12px}.cine-hud .tc{right:56px;font-size:12px}.cine-hud .meta,.cine-hud .lens,.cine-hud .bat{display:none}}
 
+
+/* ===== leopard motion-design intro ===== */
+.intro.lp-on{background:transparent!important}
+.lp-stage{position:absolute;inset:0;overflow:hidden}
+.lp-group{position:absolute;inset:0;--r:0vmax;-webkit-mask-image:radial-gradient(circle at 54% 48%,transparent var(--r),#000 calc(var(--r) + 6vmax));mask-image:radial-gradient(circle at 54% 48%,transparent var(--r),#000 calc(var(--r) + 6vmax))}
+.lp-bg,.lp-fg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lp-fg{z-index:3;pointer-events:none;transition:none}
+.lp-type{position:absolute;inset:0;z-index:2;pointer-events:none;font-family:Oswald,"Arial Narrow",sans-serif;color:#fff}
+.lp-big{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(1.25);display:flex;gap:2.4vw;font-weight:500;font-size:min(15vw,26vh);line-height:.9;letter-spacing:.02em;white-space:nowrap;opacity:0;filter:blur(18px)}
+.lp-big i{font-style:normal}
+.lp-big i:last-child{color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.9)}
+.lp-sub{position:absolute;left:50%;top:calc(44% + min(10vw,17vh));transform:translateX(-50%);font-size:clamp(12px,1.5vw,20px);letter-spacing:.6em;text-transform:uppercase;color:#ff3b40;white-space:nowrap;opacity:0}
+.lp-w{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.4);font-size:clamp(14px,2.1vw,34px);font-weight:400;letter-spacing:.35em;padding:.35em .7em;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(10,0,1,.35);backdrop-filter:blur(4px);opacity:0;white-space:nowrap}
+.lp-w:nth-child(odd){color:#ff4a50;border-color:rgba(229,20,27,.6)}
+.lp-ring{position:absolute;left:54%;top:46%;width:10vmin;height:10vmin;margin:-5vmin 0 0 -5vmin;border-radius:50%;border:2px solid rgba(255,70,76,.9);box-shadow:0 0 30px rgba(229,20,27,.7),inset 0 0 30px rgba(229,20,27,.5);opacity:0;z-index:1}
+.lp-stage.roar .lp-big{animation:lpBig 1.1s cubic-bezier(.16,1,.3,1) forwards}
+.lp-stage.roar .lp-sub{animation:lpSub .8s .35s cubic-bezier(.16,1,.3,1) forwards}
+.lp-stage.roar .lp-w{animation:lpW 1.2s var(--d) cubic-bezier(.16,1,.3,1) forwards}
+.lp-stage.roar .lp-ring{animation:lpRing 1.1s cubic-bezier(.2,.8,.2,1) forwards}
+.lp-stage.roar .lp-ring.r2{animation-delay:.18s}
+.lp-stage.calm .lp-big,.lp-stage.calm .lp-sub{transition:opacity .9s ease,filter .9s ease,transform 1.2s ease;opacity:0!important;filter:blur(10px)!important}
+.lp-stage.calm .lp-w{transition:opacity .7s ease,transform 1.2s cubic-bezier(.5,0,.75,0);opacity:0!important;transform:translate(calc(-50% + var(--x)*1.8),calc(-50% + var(--y)*1.8)) scale(1.15)!important}
+@keyframes lpBig{0%{opacity:0;filter:blur(18px);transform:translate(-50%,-50%) scale(1.25);letter-spacing:.3em}100%{opacity:.95;filter:blur(0);transform:translate(-50%,-50%) scale(1);letter-spacing:.02em}}
+@keyframes lpSub{to{opacity:1;letter-spacing:.35em}}
+@keyframes lpW{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}60%{opacity:1}100%{opacity:1;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1)}}
+@keyframes lpRing{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(9)}}
+/* the portfolio rises from behind the leopard */
+body.lp-emerge .deck{animation:lpEmerge 1.5s cubic-bezier(.16,1,.3,1) both}
+@keyframes lpEmerge{from{transform:scale(.92);filter:blur(10px) brightness(.6)}to{transform:none;filter:none}}
+@media (max-width:700px){.lp-big{flex-direction:column;align-items:center;gap:0;font-size:19vw;top:40%}.lp-sub{top:calc(40% + 22vw);letter-spacing:.25em}.lp-w{font-size:12px;letter-spacing:.2em}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nogreen" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0.45 0.15 0.4 0 0  0 0 1 0 0  0 0 0 1 0"/></filter></svg>
@@ -740,7 +770,68 @@ window.BGM = (() => {
       if (iv.currentTime >= (iv.duration || 3.9) - 1.0) { intro.classList.add("reveal"); setTimeout(finish, 1100); } else requestAnimationFrame(w); };
     requestAnimationFrame(w); iv.addEventListener("ended", finish);
   };
-  const begin = () => { if (begun) return; begun = true; plain(); };
+  /* motion-design version: the leopard is cut out (colour on top half, mask on bottom half of leopard_alpha.mp4),
+     typography bursts BEHIND him on the roar, then the portfolio is revealed from behind him as he walks away */
+  const motion = () => {
+    const av = document.createElement("video");
+    av.src = "intro/leopard_alpha.mp4"; av.playsInline = true; av.setAttribute("playsinline", ""); av.preload = "auto"; av.muted = false; av.className = "cine-src";
+    intro.appendChild(av);
+    const mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
+    const stage = mk("div", "lp-stage"), group = mk("div", "lp-group"), bg = mk("canvas", "lp-bg"), type = mk("div", "lp-type"), ring = mk("div", "lp-ring"), ring2 = mk("div", "lp-ring r2"), fg = mk("canvas", "lp-fg");
+    const words = [["EDIT", -34, -22], ["MOTION", 30, -26], ["STORY", -38, 8], ["SOUND", 36, 12], ["COLOUR", -26, 30], ["CUT", 28, 32], ["KINETIC", 0, -36], ["REELS", 0, 38]];
+    type.innerHTML = '<span class="lp-big"><i>ADITYA</i><i>TIWARI</i></span><span class="lp-sub">Video Editor &amp; Motion Designer</span>'
+      + words.map((w, i) => `<span class="lp-w" style="--x:${w[1]}vw;--y:${w[2]}vh;--d:${(i * 0.05).toFixed(2)}s">${w[0]}</span>`).join("");
+    group.append(bg, ring, ring2, type); stage.append(group, fg); intro.appendChild(stage);
+    intro.classList.add("lp-on"); iv.style.display = "none"; iv.removeAttribute("poster");
+    const g = fg.getContext("webgl", { premultipliedAlpha: true, alpha: true }), b2 = bg.getContext("2d");
+    if (!g) { stage.remove(); av.remove(); intro.classList.remove("lp-on"); iv.style.display = ""; return plain(); }
+    const sh = (t, src) => { const o = g.createShader(t); g.shaderSource(o, src); g.compileShader(o); return o; };
+    const pr = g.createProgram();
+    g.attachShader(pr, sh(g.VERTEX_SHADER, "attribute vec2 p;uniform vec4 c;varying vec2 u;void main(){vec2 q=p*.5+.5;u=vec2(c.x+q.x*c.z,c.y+(1.-q.y)*c.w);gl_Position=vec4(p,0.,1.);}"));
+    g.attachShader(pr, sh(g.FRAGMENT_SHADER, "precision mediump float;uniform sampler2D t;varying vec2 u;void main(){vec3 col=texture2D(t,vec2(u.x,u.y*.5)).rgb;float a=texture2D(t,vec2(u.x,.5+u.y*.5)).r;a=smoothstep(.08,.6,a);gl_FragColor=vec4(col*a,a);}"));
+    g.linkProgram(pr); g.useProgram(pr);
+    const buf = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, buf); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
+    const lp = g.getAttribLocation(pr, "p"); g.enableVertexAttribArray(lp); g.vertexAttribPointer(lp, 2, g.FLOAT, false, 0, 0);
+    const tex = g.createTexture(); g.bindTexture(g.TEXTURE_2D, tex);
+    [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach((k) => g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE)); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+    const uc = g.getUniformLocation(pr, "c");
+    let W = 0, H = 0, crop = [0, 0, 1, 1];
+    const size = () => { const dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight;
+      [fg, bg].forEach((c) => { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
+      const va = 16 / 9, sa = W / H; crop = sa > va ? [0, (1 - va / sa) / 2, 1, va / sa] : [(1 - sa / va) / 2, 0, sa / va, 1];
+      g.viewport(0, 0, fg.width, fg.height); };
+    size(); addEventListener("resize", size);
+    const seg = (t, a, z) => Math.min(1, Math.max(0, (t - a) / (z - a))), ez = (k) => 1 - Math.pow(1 - k, 3);
+    let typeOn = false, typeOut = false, revealing = false, music = false, done2 = false;
+    const end = () => { if (done2) return; done2 = true; removeEventListener("resize", size); finish(); };
+    const loop = () => {
+      if (done2) return;
+      const t = av.currentTime;
+      if (av.readyState >= 2) {
+        // background = full video frame (top half), cover-fit
+        const vw = av.videoWidth, vh = av.videoHeight / 2;
+        b2.drawImage(av, crop[0] * vw, crop[1] * vh, crop[2] * vw, crop[3] * vh, 0, 0, bg.width, bg.height);
+        g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, av);
+        g.uniform4f(uc, crop[0], crop[1], crop[2], crop[3]);
+        g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+      }
+      if (!music && t > 0.05) { music = true; window.BGM && BGM.start(); }
+      if (!typeOn && t > 0.9) { typeOn = true; stage.classList.add("roar"); }
+      if (!typeOut && t > 2.15) { typeOut = true; stage.classList.add("calm"); }
+      const r = ez(seg(t, 2.2, 3.5));
+      if (r > 0 && !revealing) { revealing = true; intro.classList.add("lp-reveal"); document.body.classList.add("pop", "lp-emerge"); }
+      group.style.setProperty("--r", (r * 140).toFixed(2) + "vmax");
+      fg.style.opacity = String(1 - seg(t, 3.15, 3.8));
+      if (t >= (av.duration || 3.9) - 0.08) return end();
+      requestAnimationFrame(loop);
+    };
+    av.addEventListener("ended", end);
+    const p = av.play();
+    if (p && p.then) p.then(() => requestAnimationFrame(loop)).catch(() => { stage.remove(); av.remove(); intro.classList.remove("lp-on"); iv.style.display = ""; plain(); });
+    else requestAnimationFrame(loop);
+    cine = { skip: () => { try { av.pause(); } catch (e) {} end(); } };
+  };
+  const begin = () => { if (begun) return; begun = true; motion(); };
   skipB.hidden = false; skipB.addEventListener("click", () => { cine ? cine.skip() : finish(); });
   const gate = document.createElement("button");
   gate.className = "tapgate"; gate.type = "button";
