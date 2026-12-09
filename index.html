@@ -776,7 +776,7 @@ window.BGM = (() => {
   /* motion-design version: the leopard is cut out (colour on top half, mask on bottom half of leopard_alpha.mp4),
      typography bursts BEHIND him on the roar, then the portfolio is revealed from behind him as he walks away */
   const av = document.createElement("video");
-  av.src = "intro/leopard_alpha.mp4?v=15"; av.playsInline = true; av.setAttribute("playsinline", ""); av.preload = "auto"; av.muted = false; av.className = "cine-src";
+  av.src = "intro/leopard_alpha.mp4?v=16"; av.playsInline = true; av.setAttribute("playsinline", ""); av.preload = "auto"; av.muted = false; av.className = "cine-src";
   intro.appendChild(av); try { av.load(); } catch (e) {}
   const motion = () => {
     const mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
