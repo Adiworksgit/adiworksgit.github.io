@@ -12,6 +12,12 @@
 .intro.reveal{background:transparent !important}
 .intro.reveal video{opacity:0 !important}
 .intro.done{opacity:0 !important;visibility:hidden;pointer-events:none;transform:none !important}
+/* big header word: same shadow as before, but fixed instead of re-drawn every frame */
+.word { animation: none !important; filter: drop-shadow(0 1.4cqw 3cqw rgba(0,0,0,0.55)); }
+@media (hover: none), (max-width: 900px) {
+  .tl, .btn.ghost, .card .pl, .reel-tag, .lb-wrap, .bgm-btn { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .tl { background: rgba(5, 7, 5, 0.96); }
+}
 </style></head><body>
 <title>Aditya Tiwari | Video Editor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -596,11 +602,11 @@ body.lp-emerge .deck{animation:lpEmerge 1.5s cubic-bezier(.16,1,.3,1) both}
   <section class="slide dark page" id="more">
     <h2>Cinematic &amp; Kinetic <b>Edits</b></h2>
     <div class="row quad">
-      <a class="card v" href="#" data-full="watch/agency.mp4"><video src="clips/agency.mp4" poster="clips/agency.jpg" muted loop playsinline preload="metadata"></video><span class="k">Talking head</span><span class="pl"></span><div class="t">Agency <em>promo</em></div></a>
-      <a class="card v" href="#" data-full="watch/kinetic.mp4"><video src="clips/kinetic.mp4" poster="clips/kinetic.jpg" muted loop playsinline preload="metadata"></video><span class="k">Kinetic text</span><span class="pl"></span><div class="t">When an <em>editor</em> tells a story</div></a>
+      <a class="card v" href="#" data-full="watch/agency.mp4"><video src="clips/agency.mp4" poster="clips/agency.jpg" muted loop playsinline preload="none"></video><span class="k">Talking head</span><span class="pl"></span><div class="t">Agency <em>promo</em></div></a>
+      <a class="card v" href="#" data-full="watch/kinetic.mp4"><video src="clips/kinetic.mp4" poster="clips/kinetic.jpg" muted loop playsinline preload="none"></video><span class="k">Kinetic text</span><span class="pl"></span><div class="t">When an <em>editor</em> tells a story</div></a>
       <div class="stack">
-        <a class="card" href="#" data-full="watch/myth.mp4"><video src="clips/myth.mp4" poster="clips/myth.jpg" muted loop playsinline preload="metadata"></video><span class="k">Cinematic</span><span class="pl"></span><div class="t">Yada yada hi <em>dharmasya</em></div></a>
-        <a class="card" href="#" data-full="watch/wisdom.mp4"><video src="clips/wisdom.mp4" poster="clips/wisdom.jpg" muted loop playsinline preload="metadata"></video><span class="k">Motion design</span><span class="pl"></span><div class="t">God's <em>wisdom</em></div></a>
+        <a class="card" href="#" data-full="watch/myth.mp4"><video src="clips/myth.mp4" poster="clips/myth.jpg" muted loop playsinline preload="none"></video><span class="k">Cinematic</span><span class="pl"></span><div class="t">Yada yada hi <em>dharmasya</em></div></a>
+        <a class="card" href="#" data-full="watch/wisdom.mp4"><video src="clips/wisdom.mp4" poster="clips/wisdom.jpg" muted loop playsinline preload="none"></video><span class="k">Motion design</span><span class="pl"></span><div class="t">God's <em>wisdom</em></div></a>
       </div>
     </div>
   </section>
@@ -612,8 +618,8 @@ body.lp-emerge .deck{animation:lpEmerge 1.5s cubic-bezier(.16,1,.3,1) both}
       <p>Drag the slider across the video. The left side is the raw footage the creator sent me; the right side is the finished reel with the title, captions and grade.</p>
     </div>
     <div class="cmp" id="cmp" style="--cut:50%">
-      <video id="rawV" src="clips/raw.mp4" poster="clips/raw.jpg" muted loop playsinline preload="metadata"></video>
-      <video id="edV" class="ed" src="clips/edit.mp4" poster="clips/edit.jpg" muted loop playsinline preload="metadata"></video>
+      <video id="rawV" src="clips/raw.mp4" poster="clips/raw.jpg" muted loop playsinline preload="none"></video>
+      <video id="edV" class="ed" src="clips/edit.mp4" poster="clips/edit.jpg" muted loop playsinline preload="none"></video>
       <span class="lb l">RAW</span><span class="lb r">EDIT</span>
       <div class="bar"></div><div class="knob">⇆</div>
       <input type="range" id="cut" min="0" max="100" value="50" aria-label="Compare raw and edited video">
@@ -624,11 +630,11 @@ body.lp-emerge .deck{animation:lpEmerge 1.5s cubic-bezier(.16,1,.3,1) both}
   <section class="slide dark page" id="work">
     <h2>Short-form Content <b>edit</b></h2>
     <div class="row v4">
-      <a class="card v" href="#" data-full="clips/cg_final.mp4"><video src="clips/cg_final.mp4" poster="clips/cg_final.jpg" muted loop playsinline preload="metadata"></video><span class="k">Reel</span><span class="pl"></span><div class="t">Important <em>question</em></div></a>
-      <a class="card v" href="#" data-full="watch/onedream.mp4"><video src="clips/onedream.mp4" poster="clips/onedream.jpg" muted loop playsinline preload="metadata"></video><span class="k">Reel</span><span class="pl"></span><div class="t">Not <em>achieving</em> yet?</div></a>
-      <a class="card v" href="#" data-full="clips/jio_story.mp4"><video src="clips/jio_hook.mp4" poster="clips/jio_hook.jpg" muted loop playsinline preload="metadata"></video><span class="k">Hook</span><span class="pl"></span><div class="t">Ye reel <em>kaise</em> aayi?</div></a>
-      <a class="card v" href="#" data-full="clips/substack.mp4"><video src="clips/substack.mp4" poster="clips/substack.jpg" muted loop playsinline preload="metadata"></video><span class="k">Reel</span><span class="pl"></span><div class="t">Read <em>this</em> instead</div></a>
-      <a class="card v" href="#" data-full="watch/lambo.mp4"><video src="clips/lambo.mp4" poster="clips/lambo.jpg" muted loop playsinline preload="metadata"></video><span class="k">Collage story</span><span class="pl"></span><div class="t">One <em>insult</em></div></a>
+      <a class="card v" href="#" data-full="clips/cg_final.mp4"><video src="clips/cg_final.mp4" poster="clips/cg_final.jpg" muted loop playsinline preload="none"></video><span class="k">Reel</span><span class="pl"></span><div class="t">Important <em>question</em></div></a>
+      <a class="card v" href="#" data-full="watch/onedream.mp4"><video src="clips/onedream.mp4" poster="clips/onedream.jpg" muted loop playsinline preload="none"></video><span class="k">Reel</span><span class="pl"></span><div class="t">Not <em>achieving</em> yet?</div></a>
+      <a class="card v" href="#" data-full="clips/jio_story.mp4"><video src="clips/jio_hook.mp4" poster="clips/jio_hook.jpg" muted loop playsinline preload="none"></video><span class="k">Hook</span><span class="pl"></span><div class="t">Ye reel <em>kaise</em> aayi?</div></a>
+      <a class="card v" href="#" data-full="clips/substack.mp4"><video src="clips/substack.mp4" poster="clips/substack.jpg" muted loop playsinline preload="none"></video><span class="k">Reel</span><span class="pl"></span><div class="t">Read <em>this</em> instead</div></a>
+      <a class="card v" href="#" data-full="watch/lambo.mp4"><video src="clips/lambo.mp4" poster="clips/lambo.jpg" muted loop playsinline preload="none"></video><span class="k">Collage story</span><span class="pl"></span><div class="t">One <em>insult</em></div></a>
     </div>
   </section>
 
@@ -636,8 +642,8 @@ body.lp-emerge .deck{animation:lpEmerge 1.5s cubic-bezier(.16,1,.3,1) both}
   <section class="slide dark page" id="stories">
     <h2>2D Animated <b>Stories</b></h2>
     <div class="row v3">
-      <a class="card v" href="#" data-full="watch/chai.mp4"><video src="clips/chai.mp4" poster="clips/chai.jpg" muted loop playsinline preload="metadata"></video><span class="k">2D story</span><span class="pl"></span><div class="t">Chai wala vs <em>9 to 5</em></div></a>
-      <a class="card v" href="#" data-full="watch/labubu.mp4"><video src="clips/labubu.mp4" poster="clips/labubu.jpg" muted loop playsinline preload="metadata"></video><span class="k">2D story</span><span class="pl"></span><div class="t">Labubu ka <em>business</em></div></a>
+      <a class="card v" href="#" data-full="watch/chai.mp4"><video src="clips/chai.mp4" poster="clips/chai.jpg" muted loop playsinline preload="none"></video><span class="k">2D story</span><span class="pl"></span><div class="t">Chai wala vs <em>9 to 5</em></div></a>
+      <a class="card v" href="#" data-full="watch/labubu.mp4"><video src="clips/labubu.mp4" poster="clips/labubu.jpg" muted loop playsinline preload="none"></video><span class="k">2D story</span><span class="pl"></span><div class="t">Labubu ka <em>business</em></div></a>
       <div class="card v still"><img src="clips/ikea.jpg" alt="IKEA story thumbnail with two cartoon characters assembling a table"><span class="k">Thumbnail</span><div class="t">IKEA ne <em>mazdoori</em> karwa li</div></div>
     </div>
   </section>
@@ -646,10 +652,10 @@ body.lp-emerge .deck{animation:lpEmerge 1.5s cubic-bezier(.16,1,.3,1) both}
   <section class="slide dark page" id="long">
     <h2>Long-form Content <b>edit</b></h2>
     <div class="row h22">
-      <a class="card" href="#" data-full="clips/jio_story.mp4" data-start="98.5"><video src="clips/jio_story.mp4" poster="clips/jio_story.jpg" muted loop playsinline preload="metadata"></video><span class="k">Business</span><span class="pl"></span><div class="t">Jio IPO: <em>$20 billion</em> bet</div></a>
-      <a class="card" href="#" data-full="watch/elon.mp4"><video src="clips/elon.mp4" poster="clips/elon.jpg" muted loop playsinline preload="metadata"></video><span class="k">Story</span><span class="pl"></span><div class="t">Elon's <em>2008</em> nightmare</div></a>
-      <a class="card" href="#" data-full="watch/cg_red.mp4"><video src="clips/cg_red.mp4" poster="clips/cg_red.jpg" muted loop playsinline preload="metadata"></video><span class="k">Talking head</span><span class="pl"></span><div class="t">The <em>real</em> story</div></a>
-      <a class="card" href="#" data-full="watch/amazon.mp4"><video src="clips/amazon.mp4" poster="clips/amazon.jpg" muted loop playsinline preload="metadata"></video><span class="k">Explainer</span><span class="pl"></span><div class="t">How <em>Amazon</em> began</div></a>
+      <a class="card" href="#" data-full="clips/jio_story.mp4" data-start="98.5"><video src="clips/jio_story.mp4" poster="clips/jio_story.jpg" muted loop playsinline preload="none"></video><span class="k">Business</span><span class="pl"></span><div class="t">Jio IPO: <em>$20 billion</em> bet</div></a>
+      <a class="card" href="#" data-full="watch/elon.mp4"><video src="clips/elon.mp4" poster="clips/elon.jpg" muted loop playsinline preload="none"></video><span class="k">Story</span><span class="pl"></span><div class="t">Elon's <em>2008</em> nightmare</div></a>
+      <a class="card" href="#" data-full="watch/cg_red.mp4"><video src="clips/cg_red.mp4" poster="clips/cg_red.jpg" muted loop playsinline preload="none"></video><span class="k">Talking head</span><span class="pl"></span><div class="t">The <em>real</em> story</div></a>
+      <a class="card" href="#" data-full="watch/amazon.mp4"><video src="clips/amazon.mp4" poster="clips/amazon.jpg" muted loop playsinline preload="none"></video><span class="k">Explainer</span><span class="pl"></span><div class="t">How <em>Amazon</em> began</div></a>
     </div>
   </section>
 
@@ -657,10 +663,10 @@ body.lp-emerge .deck{animation:lpEmerge 1.5s cubic-bezier(.16,1,.3,1) both}
   <section class="slide dark page" id="motion">
     <h2>Animation &amp; Motion <b>Graphics</b></h2>
     <div class="row mix">
-      <a class="card v" href="#" data-full="watch/brain.mp4"><video src="clips/brain.mp4" poster="clips/brain.jpg" muted loop playsinline preload="metadata"></video><span class="k">Motion design</span><span class="pl"></span><div class="t">Did you <em>know?</em></div></a>
+      <a class="card v" href="#" data-full="watch/brain.mp4"><video src="clips/brain.mp4" poster="clips/brain.jpg" muted loop playsinline preload="none"></video><span class="k">Motion design</span><span class="pl"></span><div class="t">Did you <em>know?</em></div></a>
       <div class="stack">
-        <a class="card" href="#" data-full="clips/jio_story.mp4" data-start="22.4"><video src="clips/jio_holo.mp4" poster="clips/jio_holo.jpg" muted loop playsinline preload="metadata"></video><span class="k">Hologram</span><span class="pl"></span><div class="t">Undersea <em>cable</em> map</div></a>
-        <a class="card" href="#" data-full="clips/jio_story.mp4" data-start="98.5"><video src="clips/jio_story.mp4" poster="clips/jio_story.jpg" muted loop playsinline preload="metadata"></video><span class="k">2D animation</span><span class="pl"></span><div class="t">Funding <em>round</em></div></a>
+        <a class="card" href="#" data-full="clips/jio_story.mp4" data-start="22.4"><video src="clips/jio_holo.mp4" poster="clips/jio_holo.jpg" muted loop playsinline preload="none"></video><span class="k">Hologram</span><span class="pl"></span><div class="t">Undersea <em>cable</em> map</div></a>
+        <a class="card" href="#" data-full="clips/jio_story.mp4" data-start="98.5"><video src="clips/jio_story.mp4" poster="clips/jio_story.jpg" muted loop playsinline preload="none"></video><span class="k">2D animation</span><span class="pl"></span><div class="t">Funding <em>round</em></div></a>
       </div>
     </div>
   </section>
@@ -677,7 +683,7 @@ body.lp-emerge .deck{animation:lpEmerge 1.5s cubic-bezier(.16,1,.3,1) both}
       </dl>
     </div>
     <div class="reel">
-      <video id="reelVid" src="clips/showreel_sound.mp4" poster="clips/showreel.jpg" muted loop playsinline preload="metadata"></video>
+      <video id="reelVid" src="clips/showreel_sound.mp4" poster="clips/showreel.jpg" muted loop playsinline preload="none"></video>
       <span class="reel-tag"><i></i> Showreel 2026</span>
       <button type="button" class="btn ghost snd" id="snd">Sound on</button>
     </div>
@@ -734,7 +740,7 @@ const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 /* background music: starts with the leopard intro (needs a tap/sound permission), loops quietly, pauses while a video plays */
 window.BGM = (() => {
-  const a = new Audio("audio/bg.mp3"); a.loop = true; a.preload = "auto"; a.volume = 0;
+  const a = new Audio("audio/bg.mp3"); a.loop = true; a.preload = "none"; a.volume = 0;
   const TARGET = 0.35; let userOff = false, held = 0, fadeT;
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "bgm-btn"; btn.setAttribute("aria-label", "Background music");
   btn.innerHTML = '<span class="eq"><i></i><i></i><i></i><i></i></span><span class="lbl">Music</span>';
@@ -759,26 +765,28 @@ window.BGM = (() => {
    Sound needs a tap, so a "tap to enter" screen shows first when the browser blocks audio. Falls back to the plain leopard video without WebGL. */
 {
   const intro = document.getElementById("intro"), iv = document.getElementById("introV"), skipB = document.getElementById("introSkip");
-  iv.poster = "intro/leopard.jpg"; iv.src = "intro/leopard.mp4"; iv.muted = false; iv.volume = 1; iv.preload = "auto";
+  /* intro film: the leopard clip, cut right after the roar (ends before the glass breaks) */
+  iv.poster = "intro/leopard.jpg?v=20"; iv.src = "intro/leopard.mp4?v=20"; iv.muted = false; iv.volume = 1; iv.preload = "auto";
   let ended = false, begun = false, cine = null;
   document.documentElement.style.overflow = "hidden";
-  const finish = () => { if (ended) return; ended = true; window.BGM && BGM.start(); intro.classList.add("done"); document.body.classList.add("pop"); document.documentElement.style.overflow = ""; setTimeout(() => intro.remove(), 1200); };
+  const finish = () => { if (ended) return; ended = true; window.INTRO_DONE = true; dispatchEvent(new Event("introdone")); window.BGM && BGM.start(); intro.classList.add("done"); document.body.classList.add("pop"); document.documentElement.style.overflow = ""; setTimeout(() => intro.remove(), 1200); };
   const hasGL = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } })();
   const plain = () => {
     intro.classList.add("plain");
-    iv.currentTime = 0; iv.play().catch(() => {});
+    iv.currentTime = 0; iv.play().catch(() => { iv.muted = true; iv.play().catch(finish); });
     let music = false;
     const w = () => { if (ended) return;
       if (!music && iv.currentTime > 0.05) { music = true; window.BGM && BGM.start(); }
-      if (iv.currentTime >= (iv.duration || 3.9) - 1.0) { intro.classList.add("reveal"); setTimeout(finish, 1100); } else requestAnimationFrame(w); };
+      if (iv.currentTime >= (iv.duration || 5.5) - 0.6) { intro.classList.add("reveal"); setTimeout(finish, 1100); } else requestAnimationFrame(w); };
     requestAnimationFrame(w); iv.addEventListener("ended", finish);
   };
   /* motion-design version: the leopard is cut out (colour on top half, mask on bottom half of leopard_alpha.mp4),
      typography bursts BEHIND him on the roar, then the portfolio is revealed from behind him as he walks away */
-  const av = document.createElement("video");
-  av.src = "intro/leopard_alpha.mp4?v=16"; av.playsInline = true; av.setAttribute("playsinline", ""); av.preload = "auto"; av.muted = false; av.className = "cine-src";
-  intro.appendChild(av); try { av.load(); } catch (e) {}
+  /* old cut-out version, no longer used: nothing is downloaded for it unless motion() is called */
   const motion = () => {
+    const av = document.createElement("video");
+    av.src = "intro/leopard_alpha.mp4?v=16"; av.playsInline = true; av.setAttribute("playsinline", ""); av.preload = "auto"; av.muted = false; av.className = "cine-src";
+    intro.appendChild(av);
     const mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
     const stage = mk("div", "lp-stage"), group = mk("div", "lp-group"), bg = mk("canvas", "lp-bg"), type = mk("div", "lp-type"), ring = mk("div", "lp-ring"), ring2 = mk("div", "lp-ring r2"), fg = mk("canvas", "lp-fg");
     const words = [["EDIT", -34, -22], ["MOTION", 30, -26], ["STORY", -38, 8], ["SOUND", 36, 12], ["COLOUR", -26, 30], ["CUT", 28, 32], ["KINETIC", 0, -36], ["REELS", 0, 38]];
@@ -832,7 +840,7 @@ window.BGM = (() => {
     else requestAnimationFrame(loop);
     cine = { skip: () => { try { av.pause(); } catch (e) {} end(); } };
   };
-  const begin = () => { if (begun) return; begun = true; motion(); };
+  const begin = () => { if (begun) return; begun = true; plain(); };
   skipB.hidden = false; skipB.addEventListener("click", () => { cine ? cine.skip() : finish(); });
   const gate = document.createElement("button");
   gate.className = "tapgate"; gate.type = "button";
@@ -855,8 +863,16 @@ window.BGM = (() => {
 /* previews play only while on screen */
 const previews = document.querySelectorAll(".card video, #reelVid");
 if (!reduce && "IntersectionObserver" in window) {
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: 0.35 });
-  previews.forEach((v) => io.observe(v));
+  const touch = !fine, MAX = touch ? 2 : 6, playing = new Set();
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target;
+    if (e.isIntersecting && e.intersectionRatio >= (touch ? 0.6 : 0.35)) {
+      if (playing.size >= MAX) { const old = playing.values().next().value; old.pause(); playing.delete(old); }
+      playing.add(v); v.play().catch(() => {});
+    } else { v.pause(); playing.delete(v); }
+  }), { threshold: [0, 0.35, 0.6] });
+  const watch = () => previews.forEach((v) => io.observe(v));
+  window.INTRO_DONE ? watch() : addEventListener("introdone", watch, { once: true });
 }
 
 /* click a card → full video with sound */
@@ -895,12 +911,13 @@ const onScroll = () => {
   head.style.left = p * 100 + "%";
   const f = Math.round(p * 120 * 25);
   tc.textContent = "00:" + pad(Math.floor(f / 1500)) + ":" + pad(Math.floor(f / 25) % 60) + ":" + pad(f % 25);
-  let cur = 0; ids.forEach((el, i) => { if (el.getBoundingClientRect().top < innerHeight * 0.4) cur = i; });
-  tlinks.forEach((a, i) => a.classList.toggle("on", i === cur));
+  let cur = 0; tops.forEach((t, i) => { if (t - scrollY < innerHeight * 0.4) cur = i; });
+  if (cur !== lastCur) { lastCur = cur; tlinks.forEach((a, i) => a.classList.toggle("on", i === cur)); }
 };
-addEventListener("scroll", onScroll, { passive: true }); onScroll();
-let lastY = -1;
-(function tick() { if (scrollY !== lastY) { lastY = scrollY; onScroll(); } requestAnimationFrame(tick); })();
+let tops = [], lastCur = -1, ticking = false;
+const measure = () => { tops = ids.map((el) => (el ? el.getBoundingClientRect().top + scrollY : 1e9)); onScroll(); };
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); } }, { passive: true });
+addEventListener("resize", measure); addEventListener("load", measure); setTimeout(measure, 2500); measure();
 /* in-page links scroll smoothly (also inside embedded viewers that ignore #hash jumps) */
 document.querySelectorAll('a[href^="#"]:not(.card)').forEach((a) => a.addEventListener("click", (e) => {
   const t = document.querySelector(a.getAttribute("href"));
